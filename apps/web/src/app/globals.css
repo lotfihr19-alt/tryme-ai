@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@import "@tryme/ui/tokens.css";
+@source "../../../../packages/ui/src";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
+  --color-blush: var(--blush);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bodoni), "Didot", Georgia, serif;
+  --spacing-13: 3.25rem;
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.05; font-weight: 600; }
+  :focus-visible { outline-color: var(--ring); }
+  /* Grid children never force the page wider than the viewport. */
+  .grid > * { min-width: 0; }
+}
+
+@layer utilities {
+  .gutter { padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
+  .arch { border-radius: 999px 999px 18px 18px; }
+}
+
+@keyframes scan { 0% { transform: translateY(-10%); } 100% { transform: translateY(110%); } }
+.scanline { animation: scan 3.2s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .scanline { animation: none; } }

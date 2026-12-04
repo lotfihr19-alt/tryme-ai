@@ -1,0 +1,18 @@
+{
+  "name": "tryme-ai",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "pnpm --filter @tryme/web dev",
+    "build": "pnpm --filter @tryme/web build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "vitest run",
+    "test:db": "bash supabase/tests/run-local.sh"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "@types/node": "22.20.7"
+  }
+}
