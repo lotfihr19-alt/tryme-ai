@@ -1,0 +1,45 @@
+/*
+ * TRYME AI design tokens.
+ * Idea: the fitting-room mirror. Ink black and porcelain white, one hot
+ * "signal" vermilion for anything the AI does, blush for soft surfaces.
+ * Display: Bodoni Moda (fashion editorial). Text/UI: Inter.
+ */
+:root {
+  --background: #ffffff;
+  --foreground: #121113;
+  --muted: #f6f3f1;
+  --muted-foreground: #615c58;
+  --card: #ffffff;
+  --card-foreground: #121113;
+  --border: #e8e3df;
+  --input: #ddd6d1;
+  --primary: #121113;
+  --primary-foreground: #ffffff;
+  --signal: #e8391b;
+  --signal-foreground: #ffffff;
+  --blush: #ffe6dd;
+  --success: #1f7a4d;
+  --warning: #9a6200;
+  --danger: #c2261b;
+  --ring: #e8391b;
+  --radius: 14px;
+}
+.dark {
+  --background: #0e0d0f;
+  --foreground: #f4f0ec;
+  --muted: #1a181b;
+  --muted-foreground: #a9a29c;
+  --card: #151316;
+  --card-foreground: #f4f0ec;
+  --border: #2a272b;
+  --input: #3a363b;
+  --primary: #f4f0ec;
+  --primary-foreground: #0e0d0f;
+  --signal: #ff6a4d;
+  --signal-foreground: #160805;
+  --blush: #3a1e18;
+  --success: #4cc38a;
+  --warning: #f0b44c;
+  --danger: #ff7a6e;
+  --ring: #ff6a4d;
+}

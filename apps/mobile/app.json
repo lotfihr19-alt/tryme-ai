@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "TRYME AI",
+    "slug": "tryme-ai",
+    "scheme": "tryme",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": { "bundleIdentifier": "ai.tryme.app", "infoPlist": { "NSCameraUsageDescription": "TRYME uses the camera so you can try clothes on live or take a try-on photo.", "NSPhotoLibraryUsageDescription": "TRYME uses your photos so you can choose one for a try-on." } },
+    "android": { "package": "ai.tryme.app", "permissions": ["CAMERA"] }
+  }
+}
