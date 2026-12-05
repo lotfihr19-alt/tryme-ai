@@ -7,8 +7,12 @@
 --
 -- `users` from the spec = public.users (1:1 with Supabase auth.users).
 
-create extension if not exists pgcrypto;
-create extension if not exists citext;
+-- Supabase keeps extensions in the `extensions` schema (pgcrypto is preinstalled there). Do the same
+-- locally, and give every function `search_path = public, extensions` so gen_random_bytes resolves.
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
+create extension if not exists citext with schema extensions;
+set search_path = public, extensions;
 
 create type public.user_role as enum ('merchant', 'super_admin');
 create type public.integration_platform as enum ('shopify', 'woocommerce', 'html', 'custom_api', 'other');
@@ -73,7 +77,7 @@ create index merchant_accounts_owner_idx on public.merchant_accounts (owner_id);
 -- Public site key: pk_live_ + 24 base62 characters (~143 bits). Not a secret: it identifies the
 -- integration in the snippet. Abuse protection comes from the domain allow-list and rate limits.
 create or replace function public.gen_site_key() returns text
-language plpgsql volatile as $$
+language plpgsql volatile set search_path = public, extensions as $$
 declare
   chars constant text := 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
   b bytea := gen_random_bytes(24);

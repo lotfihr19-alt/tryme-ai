@@ -12,6 +12,10 @@ create or replace function auth.uid() returns uuid language sql stable as $$
 create or replace function auth.role() returns text language sql stable as $$
   select nullif(current_setting('request.jwt.claim.role', true), '') $$;
 grant usage on schema auth to anon, authenticated, service_role;
+-- Like Supabase: extensions live in their own schema, usable by the API roles, pgcrypto preinstalled.
+create schema if not exists extensions;
+grant usage on schema extensions to anon, authenticated, service_role;
+create extension if not exists pgcrypto with schema extensions;
 create schema if not exists storage;
 create table if not exists storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
 create table if not exists storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid);

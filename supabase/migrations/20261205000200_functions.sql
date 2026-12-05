@@ -1,19 +1,19 @@
 -- Helper functions, sign-up trigger, integration guards, credit ledger, dashboard queries.
 
 create or replace function public.is_super_admin() returns boolean
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, extensions as $$
   select exists (select 1 from public.users where id = auth.uid() and role = 'super_admin');
 $$;
 
 create or replace function public.owns_merchant(p_merchant uuid) returns boolean
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, extensions as $$
   select exists (select 1 from public.merchant_accounts where id = p_merchant and owner_id = auth.uid());
 $$;
 
 -- Sign-up creates the user row, a merchant account, a 14-day Starter trial and trial credits.
 -- Sign-up can never grant super_admin (granted manually, see docs/SETUP.md).
 create or replace function public.handle_new_user() returns trigger
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare
   v_merchant uuid;
   v_balance uuid;
@@ -40,7 +40,7 @@ for each row execute function public.handle_new_user();
 
 -- Not SECURITY DEFINER on purpose: current_user must be the caller.
 create or replace function public.guard_user_role() returns trigger
-language plpgsql set search_path = public as $$
+language plpgsql set search_path = public, extensions as $$
 begin
   if new.role is distinct from old.role and current_user in ('anon', 'authenticated') and not public.is_super_admin() then
     raise exception 'Only an administrator can change roles' using errcode = '42501';
@@ -51,7 +51,7 @@ create trigger users_guard_role before update on public.users
 for each row execute function public.guard_user_role();
 
 create or replace function public.guard_merchant_admin_fields() returns trigger
-language plpgsql set search_path = public as $$
+language plpgsql set search_path = public, extensions as $$
 begin
   if (new.is_suspended is distinct from old.is_suspended or new.owner_id is distinct from old.owner_id)
      and current_user in ('anon', 'authenticated') and not public.is_super_admin() then
@@ -65,7 +65,7 @@ for each row execute function public.guard_merchant_admin_fields();
 -- Merchants cannot mark their own domains as verified, or change the public key, from the client.
 -- Verification and key rotation run on the server with the service role.
 create or replace function public.guard_domain_server_fields() returns trigger
-language plpgsql set search_path = public as $$
+language plpgsql set search_path = public, extensions as $$
 begin
   if current_user in ('anon', 'authenticated') and not public.is_super_admin() then
     if tg_op = 'INSERT' then
@@ -85,7 +85,7 @@ create trigger integration_domains_guard before insert or update on public.integ
 for each row execute function public.guard_domain_server_fields();
 
 create or replace function public.guard_integration_server_fields() returns trigger
-language plpgsql set search_path = public as $$
+language plpgsql set search_path = public, extensions as $$
 begin
   if current_user in ('anon', 'authenticated') and not public.is_super_admin() then
     if tg_op = 'INSERT' then
@@ -105,7 +105,7 @@ for each row execute function public.guard_integration_server_fields();
 
 -- Child rows must belong to the same merchant as their integration.
 create or replace function public.guard_same_merchant() returns trigger
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 begin
   if not exists (select 1 from public.website_integrations where id = new.integration_id and merchant_id = new.merchant_id) then
     raise exception 'integration does not belong to merchant' using errcode = '42501';
@@ -124,7 +124,7 @@ end $$;
 
 -- Every integration gets default settings, with the merchant's plan limits.
 create or replace function public.create_integration_settings() returns trigger
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 begin
   insert into public.integration_settings (integration_id, merchant_id) values (new.id, new.merchant_id)
   on conflict (integration_id) do nothing;
@@ -135,7 +135,7 @@ for each row execute function public.create_integration_settings();
 
 -- Plan limit on number of website integrations.
 create or replace function public.enforce_integration_limit() returns trigger
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare v_max integer;
 begin
   select coalesce(p.max_integrations, 1) into v_max
@@ -154,7 +154,7 @@ for each row execute function public.enforce_integration_limit();
 -- reserve on job start, then exactly one settle: consume on success, release on failure.
 
 create or replace function public.reserve_credits(p_merchant uuid, p_job uuid, p_amount integer) returns integer
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare b public.credit_balances;
 begin
   if p_amount <= 0 then raise exception 'amount must be positive'; end if;
@@ -171,7 +171,7 @@ begin
 end $$;
 
 create or replace function public.settle_credits(p_job uuid, p_outcome text) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare j public.tryon_jobs; b public.credit_balances;
 begin
   if p_outcome not in ('consume', 'release') then raise exception 'bad outcome'; end if;
@@ -197,7 +197,7 @@ begin
 end $$;
 
 create or replace function public.admin_adjust_credits(p_merchant uuid, p_delta integer, p_note text) returns integer
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare b public.credit_balances;
 begin
   if not public.is_super_admin() then raise exception 'Not allowed' using errcode = '42501'; end if;
@@ -214,7 +214,7 @@ end $$;
 
 -- Dashboard numbers in one round trip (checks ownership).
 create or replace function public.merchant_overview(p_merchant uuid) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, extensions as $$
 declare r jsonb;
 begin
   if not (public.owns_merchant(p_merchant) or public.is_super_admin()) then raise exception 'Not allowed' using errcode = '42501'; end if;
@@ -239,7 +239,7 @@ end $$;
 
 -- Funnel + top products for the analytics page.
 create or replace function public.merchant_analytics(p_merchant uuid, p_integration uuid, p_days integer) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, extensions as $$
 declare r jsonb; v_since timestamptz := now() - make_interval(days => greatest(1, least(p_days, 365)));
 begin
   if not (public.owns_merchant(p_merchant) or public.is_super_admin()) then raise exception 'Not allowed' using errcode = '42501'; end if;
@@ -265,7 +265,7 @@ end $$;
 -- Retention: removes expired product contexts and result rows. Storage objects are removed
 -- by the cleanup route (apps/web/src/app/api/cron/cleanup) before calling this.
 create or replace function public.purge_expired() returns jsonb
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare a integer; b integer;
 begin
   delete from public.tryon_results where expires_at < now(); get diagnostics a = row_count;
