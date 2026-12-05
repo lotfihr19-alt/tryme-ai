@@ -22,6 +22,7 @@ pnpm dev
 
 * [Architecture](docs/ARCHITECTURE.md)
 * [Setup and deployment](docs/SETUP.md)
+* [Testing on a Converty shop](docs/CONVERTY.md)
 * [Add-on migration and phased plan](docs/ADD-ON-MIGRATION.md)
 
 ## Ground rules

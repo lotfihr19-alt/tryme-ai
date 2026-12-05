@@ -161,9 +161,18 @@ export function fromJsonLd(doc: Document, base: string): Partial_ | null {
 
 /* ------------------------------ Open Graph ------------------------------ */
 
+/** "Store | Linen dress" or "Linen dress – Store" → "Linen dress" (store builders such as Converty add the shop name). */
+export function stripSiteName(title: string | undefined, siteName: string | undefined): string | undefined {
+  if (!title || !siteName) return title;
+  const esc = siteName.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const sep = "\\s*[|\\-–—:·]\\s*";
+  const out = title.replace(new RegExp(`^${esc}${sep}`, "i"), "").replace(new RegExp(`${sep}${esc}$`, "i"), "").trim();
+  return out || title;
+}
+
 export function fromOpenGraph(doc: Document, base: string): Partial_ | null {
   const type = meta(doc, "og:type");
-  const name = meta(doc, "og:title");
+  const name = stripSiteName(meta(doc, "og:title"), meta(doc, "og:site_name"));
   const image = toHttpsUrl(meta(doc, "og:image:secure_url", "og:image", "twitter:image"), base);
   const price = parsePrice(meta(doc, "product:price:amount", "og:price:amount"));
   if (!name || !image) return null;

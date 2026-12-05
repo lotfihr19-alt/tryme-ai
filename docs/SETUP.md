@@ -73,7 +73,7 @@ pnpm build        # production build of the web app
 ### Try the widget on a local page
 
 1. Sign up and add a website. The dashboard accepts public domains only, so for local testing add
-   `localhost` as a verified domain in the SQL editor: `insert into integration_domains (integration_id, merchant_id, hostname, verified_at, verification_method) values ('<id>', '<merchant>', 'localhost', now(), 'platform_app');`
+   `localhost` as a verified domain in the SQL editor: `insert into integration_domains (integration_id, merchant_id, hostname, verified_at, verification_method) values ('<id>', '<merchant>', 'localhost', now(), 'manual');`
 2. Serve any HTML product page on `http://localhost:<port>` with
    `<script src="http://localhost:3000/widget.js" data-site-key="pk_live_…" async></script>`.
 3. Add `?tryon_debug=1` to the page URL to see what was detected in the console.

@@ -111,7 +111,7 @@ create table public.integration_domains (
   is_primary boolean not null default false,
   verification_token text not null default encode(gen_random_bytes(16), 'hex'),
   verified_at timestamptz,
-  verification_method text check (verification_method in ('html_snippet', 'meta_tag', 'dns_txt', 'platform_app')),
+  verification_method text check (verification_method in ('html_snippet', 'meta_tag', 'dns_txt', 'platform_app', 'manual')),
   last_check_at timestamptz,
   last_check_error text,
   created_at timestamptz not null default now(),

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
-import { detectProduct, matchesProductUrl, parsePrice, toHttpsUrl } from "./detect";
+import { detectProduct, matchesProductUrl, parsePrice, toHttpsUrl, stripSiteName } from "./detect";
 
 function page(html: string) {
   document.documentElement.innerHTML = html;
@@ -64,6 +64,21 @@ describe("Open Graph", () => {
       <meta property="og:image" content="http://shop.test/dress.jpg"><meta property="product:price:amount" content="89.90">
       <meta property="product:price:currency" content="EUR"></head>`);
     expect(detectProduct(doc, "https://shop.test/dress")).toMatchObject({ source: "open_graph", name: "Linen dress", imageUrl: "https://shop.test/dress.jpg", price: 89.9, currency: "EUR" });
+  });
+  it("reads a Converty product page and drops the shop name from the title", () => {
+    const doc = page(`<head><meta property="og:type" content="product"><meta property="og:site_name" content="FitPatch">
+      <meta property="og:title" content="FitPatch | Robe en lin"><meta property="og:url" content="https://fitpatch.converty.shop/product/robe-en-lin">
+      <meta property="og:image" content="https://cdn.converty.shop/images/abc_lg.webp"><meta property="product:price:amount" content="49">
+      <meta property="product:price:currency" content="TND"></head>`);
+    expect(detectProduct(doc, "https://fitpatch.converty.shop/product/robe-en-lin")).toMatchObject({
+      source: "open_graph", name: "Robe en lin", imageUrl: "https://cdn.converty.shop/images/abc_lg.webp", price: 49, currency: "TND",
+      productUrl: "https://fitpatch.converty.shop/product/robe-en-lin",
+    });
+  });
+  it("keeps a title that is only the shop name or does not contain it", () => {
+    expect(stripSiteName("YESIN", "YESIN")).toBe("YESIN");
+    expect(stripSiteName("Linen dress – Maison A.B", "Maison A.B")).toBe("Linen dress");
+    expect(stripSiteName("Blue | white shirt", "Store")).toBe("Blue | white shirt");
   });
   it("does not treat a blog article as a product", () => {
     const doc = page(`<head><meta property="og:type" content="article"><meta property="og:title" content="Blog"><meta property="og:image" content="https://shop.test/b.jpg"></head>`);

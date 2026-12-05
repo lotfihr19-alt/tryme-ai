@@ -16,7 +16,7 @@ import { AddDomainForm, NewApiKeyForm, VerifyButton } from "../forms";
 
 export const metadata = { title: "Manage website" };
 
-const METHOD: Record<string, string> = { html_snippet: "installed snippet", meta_tag: "meta tag", dns_txt: "DNS record", platform_app: "platform app" };
+const METHOD: Record<string, string> = { html_snippet: "installed snippet", meta_tag: "meta tag", dns_txt: "DNS record", platform_app: "platform app", manual: "manual approval" };
 
 export default async function IntegrationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
