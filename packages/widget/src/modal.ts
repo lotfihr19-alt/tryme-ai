@@ -209,7 +209,7 @@ export class TryOnModal {
     this.session ??= await api.openSession(product, "live_ar").catch(() => null);
     const video = h("video", { autoplay: true, playsinline: true, muted: true }) as HTMLVideoElement;
     video.srcObject = this.stream;
-    const garment = h("img", { class: "garment", src: product.imageUrl, alt: "", crossorigin: "anonymous", draggable: "false" });
+    const garment = h("img", { class: "garment", src: product.imageUrl, alt: "", draggable: "false" });
     const cam = h("div", { class: "cam" }, video, garment, h("div", { class: "label" }, t.cameraLabel));
     let x = 50, y = 42, w = 55;
     const place = () => { garment.style.left = `${x}%`; garment.style.top = `${y}%`; garment.style.width = `${w}%`; };
