@@ -3,3 +3,6 @@ packages:
   - "packages/*"
   - "services/*"
 # apps/mobile (Expo) is installed separately; see docs/SETUP.md
+
+onlyBuiltDependencies:
+  - esbuild

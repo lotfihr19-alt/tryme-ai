@@ -25,7 +25,7 @@ export function Logo({ className }: { className?: string }) {
         <path d="M2 24V10a8 8 0 0 1 16 0v14Z" fill="none" stroke="currentColor" strokeWidth="2.4" />
         <path d="M6 24V11a4 4 0 0 1 8 0v13" fill="var(--signal)" />
       </svg>
-      <span>TRYME<span className="text-signal"> AI</span></span>
+      <span>TRYON<span className="text-signal"> AI</span></span>
     </span>
   );
 }

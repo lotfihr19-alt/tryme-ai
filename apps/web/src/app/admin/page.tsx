@@ -13,7 +13,7 @@ export default async function AdminPage() {
   await requireRole("super_admin");
   const supabase = await createSupabaseServerClient();
   const count = async (t: string) => (await supabase.from(t).select("*", { count: "exact", head: true })).count ?? 0;
-  const [users, stores, products, jobs] = await Promise.all([count("profiles"), count("stores"), count("products"), count("tryon_jobs")]);
+  const [merchants, integrations, sessions, jobs] = await Promise.all([count("merchant_accounts"), count("website_integrations"), count("tryon_sessions"), count("tryon_jobs")]);
   const ai = providerStatus(process.env);
   return (
     <div className="gutter py-6">
@@ -21,12 +21,12 @@ export default async function AdminPage() {
       <main className="mx-auto mt-10 max-w-[1180px]">
         <h1 className="text-5xl">Platform overview</h1>
         <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-5">
-          {[["Users", users], ["Stores", stores], ["Products", products], ["Try-on jobs", jobs]].map(([l, v]) => (
+          {[["Merchants", merchants], ["Website integrations", integrations], ["Try-on sessions", sessions], ["Try-on jobs", jobs]].map(([l, v]) => (
             <Card key={l as string} className="p-5"><p className="text-sm text-muted-foreground">{l}</p><p className="mt-2 font-display text-4xl tabular-nums">{fmtNumber(v as number)}</p></Card>
           ))}
           <Card className="p-5"><p className="text-sm text-muted-foreground">AI provider</p><p className="mt-2 font-display text-2xl">{ai.configured ? "FASHN connected" : "Not configured"}</p></Card>
         </div>
-        <p className="mt-6 text-sm text-muted-foreground">Full admin tools (users, merchants, credits, revenue, logs, provider settings) arrive in Phase 5.</p>
+        <p className="mt-6 text-sm text-muted-foreground">Full admin tools (merchants, credits, providers, webhooks, audit logs) arrive in a later phase.</p>
       </main>
     </div>
   );

@@ -1,0 +1,25 @@
+{
+  "name": "@tryme/widget",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TRYON AI universal widget: framework-independent script installed on merchants' existing product pages.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./detect": "./src/detect.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "happy-dom": "20.0.10"
+  },
+  "dependencies": {
+    "@tryme/config": "workspace:*",
+    "@tryme/types": "workspace:*"
+  }
+}

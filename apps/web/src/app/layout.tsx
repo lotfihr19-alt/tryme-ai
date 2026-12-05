@@ -6,8 +6,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const bodoni = Bodoni_Moda({ subsets: ["latin"], variable: "--font-bodoni", weight: ["600", "700"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "TRYME AI | Virtual fitting room for fashion stores", template: "%s | TRYME AI" },
-  description: "Let shoppers see your clothes on themselves before they buy. AI photo try-on, share links and a merchant dashboard.",
+  title: { default: "TRYON AI | Virtual try-on for your existing online store", template: "%s | TRYON AI" },
+  description: "Add AI virtual try-on to the store you already have. One script or plugin: no new store, no catalogue to rebuild.",
 };
 
 export const viewport: Viewport = {

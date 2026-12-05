@@ -1,27 +1,30 @@
-import type { GarmentFamily, PlanId, ProductCategory } from "@tryme/types";
+import type { PlanId } from "@tryme/types";
 export * from "./env";
+export * from "./categories";
+export * from "./categories-meta";
 
 /**
- * Default plans (prices from the spec, credit counts approved 2026-12-04 to fit FASHN costs). These are defaults seeded into the
- * `plans` table; admins can change prices and credits there without a deploy.
+ * Default plans (prices approved 2026-12-04). Seeded into the `plans` table; admins can change
+ * prices and credits there without a deploy. Plans limit website integrations, not stores.
  */
 export interface PlanConfig {
   id: PlanId;
   name: string;
   priceMonthlyCents: number;
+  priceYearlyCents: number;
   currency: "EUR";
   monthlyCredits: number;
-  maxStores: number;
-  features: { analytics: boolean; shareableLinks: boolean; advanced: boolean; multiStore: boolean };
+  maxIntegrations: number;
+  features: { analytics: boolean; liveAr: boolean; api: boolean; removeBranding: boolean };
 }
 
 export const DEFAULT_PLANS: readonly PlanConfig[] = [
-  { id: "starter", name: "Starter", priceMonthlyCents: 1900, currency: "EUR", monthlyCredits: 120, maxStores: 1,
-    features: { analytics: false, shareableLinks: false, advanced: false, multiStore: false } },
-  { id: "pro", name: "Pro", priceMonthlyCents: 4900, currency: "EUR", monthlyCredits: 300, maxStores: 1,
-    features: { analytics: true, shareableLinks: true, advanced: false, multiStore: false } },
-  { id: "business", name: "Business", priceMonthlyCents: 9900, currency: "EUR", monthlyCredits: 650, maxStores: 5,
-    features: { analytics: true, shareableLinks: true, advanced: true, multiStore: true } },
+  { id: "starter", name: "Starter", priceMonthlyCents: 1900, priceYearlyCents: 19000, currency: "EUR", monthlyCredits: 120, maxIntegrations: 1,
+    features: { analytics: false, liveAr: false, api: false, removeBranding: false } },
+  { id: "pro", name: "Pro", priceMonthlyCents: 4900, priceYearlyCents: 49000, currency: "EUR", monthlyCredits: 300, maxIntegrations: 3,
+    features: { analytics: true, liveAr: true, api: true, removeBranding: false } },
+  { id: "business", name: "Business", priceMonthlyCents: 9900, priceYearlyCents: 99000, currency: "EUR", monthlyCredits: 650, maxIntegrations: 10,
+    features: { analytics: true, liveAr: true, api: true, removeBranding: true } },
 ] as const;
 
 export const getPlan = (id: PlanId): PlanConfig => {
@@ -30,31 +33,23 @@ export const getPlan = (id: PlanId): PlanConfig => {
   return p;
 };
 
-/** Credits charged per successful photo try-on (1 output image). */
+/** Credits charged per successful photo try-on (1 output image). Live camera preview is free. */
 export const CREDITS_PER_TRYON = 1;
 
-export const CATEGORY_META: Record<ProductCategory, { label: string; family: GarmentFamily }> = {
-  t_shirts: { label: "T-shirts", family: "tops" },
-  hoodies: { label: "Hoodies", family: "tops" },
-  pullovers: { label: "Pullovers", family: "tops" },
-  shirts: { label: "Shirts", family: "tops" },
-  jackets: { label: "Jackets", family: "tops" },
-  pants: { label: "Pants", family: "bottoms" },
-  jeans: { label: "Jeans", family: "bottoms" },
-  shorts: { label: "Shorts", family: "bottoms" },
-  dresses: { label: "Dresses", family: "one-pieces" },
-  skirts: { label: "Skirts", family: "bottoms" },
-  hats: { label: "Hats", family: "headwear" },
-  shoes: { label: "Shoes", family: "footwear" },
-  accessories: { label: "Accessories", family: "accessory" },
-};
 
-/** Image rules for customer photos and product images. */
+
+/** Image rules for shopper photos. */
 export const IMAGE_RULES = {
   maxBytes: 10 * 1024 * 1024,
-  minWidth: 512,
-  minHeight: 768,
+  minWidth: 384,
+  minHeight: 512,
   allowedMime: ["image/jpeg", "image/png", "image/webp"] as const,
   signedUrlTtlSeconds: 60 * 10,
-  defaultPhotoRetentionDays: 30,
+  defaultRetentionHours: 24,
 };
+
+/** Bumped whenever the consent wording shown in the widget changes. */
+export const CONSENT_TEXT_VERSION = "2026-12-05";
+
+/** Public CDN URL of the widget, used in installation snippets. */
+export const DEFAULT_WIDGET_URL = "https://cdn.tryonai.com/widget.js";

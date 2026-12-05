@@ -1,15 +1,15 @@
 /**
  * Storage conventions and image validation.
- * Buckets are private; files are read only through short-lived signed URLs.
- *   product-images/{store_id}/{product_id}/{uuid}.{ext}
- *   customer-photos/{owner_key}/{uuid}.{ext}   owner_key = auth uid, or "anon/{session_id}" for link visitors
- *   tryon-results/{store_id}/{job_id}/{index}.{ext}
+ * Both buckets are private; files are read only through short-lived signed URLs.
+ *   tryon-inputs/{merchant_id}/{tryon_session_id}/{uuid}.{ext}   shopper photos (deleted after retention)
+ *   tryon-results/{merchant_id}/{job_id}/{index}.{ext}
+ * Product images are never copied: they stay on the merchant's website / CDN.
  */
 export const BUCKETS = {
-  productImages: "product-images",
-  customerPhotos: "customer-photos",
+  tryonInputs: "tryon-inputs",
   tryonResults: "tryon-results",
 } as const;
+export type BucketName = (typeof BUCKETS)[keyof typeof BUCKETS];
 
 export type ImageMime = "image/jpeg" | "image/png" | "image/webp";
 const EXT: Record<ImageMime, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -77,12 +77,10 @@ function seg(s: string) {
 }
 
 export const paths = {
-  productImage: (storeId: string, productId: string, fileId: string, ext: string) =>
-    `${seg(storeId)}/${seg(productId)}/${seg(fileId)}.${seg(ext)}`,
-  customerPhoto: (ownerKey: string, fileId: string, ext: string) =>
-    `${ownerKey.split("/").map(seg).join("/")}/${seg(fileId)}.${seg(ext)}`,
-  tryonResult: (storeId: string, jobId: string, index: number, ext: string) =>
-    `${seg(storeId)}/${seg(jobId)}/${index}.${seg(ext)}`,
+  tryonInput: (merchantId: string, sessionId: string, fileId: string, ext: string) =>
+    `${seg(merchantId)}/${seg(sessionId)}/${seg(fileId)}.${seg(ext)}`,
+  tryonResult: (merchantId: string, jobId: string, index: number, ext: string) =>
+    `${seg(merchantId)}/${seg(jobId)}/${index}.${seg(ext)}`,
 };
 
 function be32(b: Uint8Array, o: number) { return ((b[o]! << 24) | (b[o + 1]! << 16) | (b[o + 2]! << 8) | b[o + 3]!) >>> 0; }

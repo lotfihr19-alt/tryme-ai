@@ -34,7 +34,9 @@ describe("image validation", () => {
   });
 
   it("builds safe storage paths and blocks traversal", () => {
-    expect(paths.customerPhoto("anon/sess_1", "abc", "jpg")).toBe("anon/sess_1/abc.jpg");
-    expect(() => paths.productImage("..", "p", "f", "jpg")).toThrow();
+    expect(paths.tryonInput("m_1", "sess_1", "abc", "jpg")).toBe("m_1/sess_1/abc.jpg");
+    expect(paths.tryonResult("m_1", "job_1", 0, "jpg")).toBe("m_1/job_1/0.jpg");
+    expect(() => paths.tryonInput("..", "s", "f", "jpg")).toThrow();
+    expect(() => paths.tryonInput("m", "a/b", "f", "jpg")).toThrow();
   });
 });

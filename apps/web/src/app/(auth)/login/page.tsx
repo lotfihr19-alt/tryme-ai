@@ -11,7 +11,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <h1 className="text-5xl">Welcome back</h1>
-      <p className="mt-3 mb-8 text-muted-foreground">Log in to your TRYME AI account.</p>
+      <p className="mt-3 mb-8 text-muted-foreground">Log in to your TRYON AI account.</p>
       {!supabaseReady ? (
         <div className="mb-6"><SetupNotice service="Supabase">Accounts need a Supabase project. Add <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to <code>apps/web/.env.local</code> (see docs/SETUP.md).</SetupNotice></div>
       ) : null}

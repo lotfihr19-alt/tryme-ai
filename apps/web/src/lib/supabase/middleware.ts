@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import { publicEnv, supabaseReady } from "../env";
 
-const PROTECTED = ["/dashboard", "/admin", "/account"];
+const PROTECTED = ["/dashboard", "/admin"];
 
 export async function updateSession(request: NextRequest) {
   const needsAuth = PROTECTED.some((p) => request.nextUrl.pathname.startsWith(p));

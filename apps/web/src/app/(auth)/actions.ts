@@ -24,9 +24,9 @@ function fieldErrors(err: z.ZodError) {
 const safeNext = (n: FormDataEntryValue | null) => (typeof n === "string" && n.startsWith("/") && !n.startsWith("//") ? n : null);
 
 export async function signUpAction(_: FormState, form: FormData): Promise<FormState> {
-  const values = { fullName: String(form.get("fullName") ?? ""), email: String(form.get("email") ?? ""), role: String(form.get("role") ?? "merchant"), storeName: String(form.get("storeName") ?? "") };
+  const values = { fullName: String(form.get("fullName") ?? ""), companyName: String(form.get("companyName") ?? ""), email: String(form.get("email") ?? "") };
   if (!supabaseReady) return { ...NOT_READY, values };
-  const parsed = SignUpSchema.safeParse({ ...values, password: form.get("password"), storeName: values.storeName || undefined });
+  const parsed = SignUpSchema.safeParse({ ...values, password: form.get("password") });
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values };
 
   const supabase = await createSupabaseServerClient();
@@ -35,12 +35,12 @@ export async function signUpAction(_: FormState, form: FormData): Promise<FormSt
     password: parsed.data.password,
     options: {
       emailRedirectTo: `${publicEnv.appUrl}/auth/callback`,
-      data: { role: parsed.data.role, full_name: parsed.data.fullName, store_name: parsed.data.storeName },
+      data: { full_name: parsed.data.fullName, company_name: parsed.data.companyName },
     },
   });
   if (error) return { error: error.message, values };
   if (!data.session) return { message: `We sent a confirmation link to ${parsed.data.email}. Open it to finish creating your account.` };
-  redirect(homeFor(parsed.data.role));
+  redirect("/dashboard/integrations?welcome=1");
 }
 
 export async function signInAction(_: FormState, form: FormData): Promise<FormState> {
@@ -52,8 +52,8 @@ export async function signInAction(_: FormState, form: FormData): Promise<FormSt
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error || !data.user) return { error: "That email and password don't match an account.", values };
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
-  redirect(safeNext(form.get("next")) ?? homeFor(profile?.role ?? "customer"));
+  const { data: profile } = await supabase.from("users").select("role").eq("id", data.user.id).single();
+  redirect(safeNext(form.get("next")) ?? homeFor(profile?.role ?? "merchant"));
 }
 
 export async function forgotPasswordAction(_: FormState, form: FormData): Promise<FormState> {

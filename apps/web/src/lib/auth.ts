@@ -17,13 +17,13 @@ export const getSessionProfile = cache(async (): Promise<SessionProfile | null> 
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
-  const { data: profile } = await supabase.from("profiles").select("role, full_name").eq("id", user.id).single();
+  const { data: profile } = await supabase.from("users").select("role, full_name").eq("id", user.id).single();
   if (!profile) return null;
   return { id: user.id, email: user.email ?? "", role: profile.role as Role, fullName: profile.full_name };
 });
 
 export function homeFor(role: Role) {
-  return role === "super_admin" ? "/admin" : role === "merchant" ? "/dashboard" : "/account";
+  return role === "super_admin" ? "/admin" : "/dashboard";
 }
 
 /** Server-side role gate. RLS still protects the data; this protects the pages. */
@@ -34,16 +34,33 @@ export async function requireRole(...roles: Role[]): Promise<SessionProfile> {
   return me;
 }
 
-export const getMyStore = cache(async () => {
-  const supabase = await createSupabaseServerClient();
+export interface MerchantAccount {
+  id: string;
+  company_name: string;
+  billing_email: string | null;
+  country: string | null;
+  photo_retention_hours: number;
+  is_suspended: boolean;
+}
+
+/** The signed-in user's merchant account (the TRYON AI customer, not a store). */
+export const getMyMerchant = cache(async (): Promise<MerchantAccount | null> => {
   const me = await getSessionProfile();
   if (!me) return null;
+  const supabase = await createSupabaseServerClient();
   const { data } = await supabase
-    .from("stores")
-    .select("id, name, slug, description, website_url, default_currency, photo_retention_days, logo_path, is_suspended")
+    .from("merchant_accounts")
+    .select("id, company_name, billing_email, country, photo_retention_hours, is_suspended")
     .eq("owner_id", me.id)
     .order("created_at")
     .limit(1)
     .maybeSingle();
-  return data;
+  return data as MerchantAccount | null;
 });
+
+export async function requireMerchant() {
+  const me = await requireRole("merchant", "super_admin");
+  const merchant = await getMyMerchant();
+  if (!merchant) redirect("/login");
+  return { me, merchant };
+}

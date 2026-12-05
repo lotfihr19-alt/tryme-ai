@@ -22,8 +22,8 @@ export interface FashnOptions {
   fetch?: FetchLike;
 }
 
-const V16_FAMILIES: Record<string, "tops" | "bottoms" | "one-pieces"> = {
-  tops: "tops", bottoms: "bottoms", "one-pieces": "one-pieces",
+const V16_FAMILIES: Record<string, "tops" | "bottoms" | "one-pieces" | "auto"> = {
+  tops: "tops", bottoms: "bottoms", "one-pieces": "one-pieces", auto: "auto",
 };
 
 const USER_FIXABLE = new Set(["ImageLoadError", "NSFWError", "PoseError", "PhotoTypeError", "InputValidationError"]);

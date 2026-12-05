@@ -10,3 +10,5 @@ coverage
 .vercel
 .expo
 supabase/.temp
+apps/web/public/widget.js
+apps/web/public/v1/

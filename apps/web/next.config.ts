@@ -10,11 +10,17 @@ const securityHeaders = [
 ];
 
 const config: NextConfig = {
-  transpilePackages: ["@tryme/ui", "@tryme/types", "@tryme/config", "@tryme/ai-engine", "@tryme/billing", "@tryme/storage"],
-  experimental: { serverActions: { bodySizeLimit: "40mb" } },
+  transpilePackages: ["@tryme/ui", "@tryme/types", "@tryme/config", "@tryme/ai-engine", "@tryme/billing", "@tryme/storage", "@tryme/integrations", "@tryme/tryon-service"],
+  experimental: { serverActions: { bodySizeLimit: "2mb" } },
   images: supabaseHost ? { remotePatterns: [{ protocol: "https", hostname: supabaseHost }] } : undefined,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The widget script and its API are loaded cross-origin by merchants' websites.
+      { source: "/:file(widget.js)", headers: [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=86400" }, { key: "Cross-Origin-Resource-Policy", value: "cross-origin" }, { key: "Access-Control-Allow-Origin", value: "*" }] },
+      { source: "/v1/widget.js", headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }, { key: "Cross-Origin-Resource-Policy", value: "cross-origin" }, { key: "Access-Control-Allow-Origin", value: "*" }] },
+      { source: "/api/widget/:path*", headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }] },
+    ];
   },
 };
 

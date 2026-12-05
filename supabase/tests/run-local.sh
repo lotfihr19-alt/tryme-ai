@@ -9,8 +9,8 @@ trap 'pg_ctl -D "$DATA" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$DATA
 initdb -D "$DATA" -U postgres -A trust >/dev/null
 pg_ctl -D "$DATA" -o "-p $PORT -k $DATA -c listen_addresses=''" -l "$DATA/log" start >/dev/null
 P="psql -h $DATA -p $PORT -U postgres -v ON_ERROR_STOP=1 -q"
-$P -c "create database tryme"
-$P -d tryme -f "$ROOT/supabase/tests/supabase_stubs.sql"
-for f in "$ROOT"/supabase/migrations/*.sql; do echo "apply $(basename "$f")"; $P -d tryme -f "$f"; done
-$P -d tryme -f "$ROOT/supabase/seed.sql"
-$P -d tryme -f "$ROOT/supabase/tests/rls_test.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /'
+$P -c "create database tryon"
+$P -d tryon -f "$ROOT/supabase/tests/supabase_stubs.sql"
+for f in "$ROOT"/supabase/migrations/*.sql; do echo "apply $(basename "$f")"; $P -d tryon -f "$f"; done
+$P -d tryon -f "$ROOT/supabase/seed.sql"
+$P -d tryon -f "$ROOT/supabase/tests/rls_test.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  /  /'

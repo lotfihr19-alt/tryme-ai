@@ -1,7 +1,7 @@
 import { Badge } from "@tryme/ui";
 
 const TONES: Record<string, "success" | "neutral" | "warning" | "danger" | "signal"> = {
-  active: "success", draft: "neutral", archived: "warning",
+  active: "success", pending: "neutral", paused: "warning", disabled: "danger",
   succeeded: "success", processing: "signal", queued: "neutral", failed: "danger", canceled: "warning",
 };
 
