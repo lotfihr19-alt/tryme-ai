@@ -1,0 +1,15 @@
+# TRYON AI Shopify app (theme app extension only).
+# The app never reads or writes products, orders or customers: it only injects the
+# TRYON AI widget on product pages through an app embed block.
+# Deploy with the Shopify CLI:  shopify app deploy   (fill client_id from the Partner Dashboard)
+name = "TRYON AI Virtual Try-On"
+client_id = ""
+application_url = "https://app.tryonai.com/dashboard/install"
+embedded = false
+
+[access_scopes]
+# No Admin API scopes: everything the widget needs is already on the storefront page.
+scopes = ""
+
+[build]
+include_config_on_deploy = true

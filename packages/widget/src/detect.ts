@@ -23,6 +23,11 @@ export interface DetectOptions {
   selectors?: WidgetSelectors;
   /** Product set by the merchant through the JS API. */
   jsProduct?: Record<string, unknown> | null;
+  /**
+   * When true (plugins' setProductDefaults), the page's live colour/size inputs still win over
+   * the JS product, because the plugin rendered it before the shopper picked a variation.
+   */
+  jsProductIsDefault?: boolean;
   /** Window globals (ShopifyAnalytics, meta) – injectable for tests. */
   globals?: Record<string, unknown>;
 }
@@ -378,7 +383,7 @@ export function detectProduct(doc: Document, pageUrl: string, opts: DetectOption
   if (!merged) return null;
   // The page's live option inputs reflect what the shopper picked right now.
   const live = selectedOptions(doc);
-  if (merged.source !== "js_api") {
+  if (merged.source !== "js_api" || opts.jsProductIsDefault) {
     merged.color = live.color ?? merged.color;
     merged.size = live.size ?? merged.size;
   }

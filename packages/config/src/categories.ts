@@ -7,7 +7,7 @@ import type { ProductCategory } from "@tryme/types";
  * Order matters: more specific words first (e.g. "t-shirt dress" is a dress).
  */
 const RULES: [ProductCategory, RegExp][] = [
-  ["dresses", /\b(dress(es)?|robe|gown|jumpsuit|combinaison)\b/i],
+  ["dresses", /\b(dress(es)?|robes?|gowns?|jumpsuits?|combinaisons?)\b/i],
   ["skirts", /\b(skirts?|jupes?)\b/i],
   ["jeans", /\b(jeans?|denim)\b/i],
   ["shorts", /\b(shorts?|bermudas?)\b/i],

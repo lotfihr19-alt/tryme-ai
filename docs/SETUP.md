@@ -34,7 +34,7 @@ SUPABASE_SERVICE_ROLE_KEY=<service_role key>
 
 1. Create a project at https://supabase.com (pick an EU region if your merchants are in Europe).
 2. `npx supabase@2 link --project-ref <ref>` then `npx supabase@2 db push`.
-3. Run `supabase/seed.sql` once in the SQL editor (plans, default categories, provider rows).
+3. Run `supabase/seed.sql` once in the SQL editor (plans and AI provider rows).
 4. Auth > URL configuration: set Site URL to your app URL and add `<app-url>/auth/callback` to redirect URLs.
 5. Copy URL, anon key and service role key from Project settings > API into Vercel env vars.
 
@@ -43,13 +43,15 @@ SUPABASE_SERVICE_ROLE_KEY=<service_role key>
 Sign up normally, then in the SQL editor:
 
 ```sql
-update public.profiles set role = 'super_admin'
+update public.users set role = 'super_admin'
 where id = (select id from auth.users where email = 'you@example.com');
 ```
 
-## 3. AI try-on (optional in Phase 1)
+## 3. Widget API and AI try-on
 
 ```
+WIDGET_SESSION_SECRET=<openssl rand -hex 32>   # required for shoppers to start try-ons
+CRON_SECRET=<openssl rand -hex 24>             # protects the hourly retention job
 TRYON_PROVIDER=fashn
 FASHN_API_KEY=fa-...
 FASHN_MODEL=tryon-v1.6
@@ -61,17 +63,37 @@ Without a key the app runs normally and shows "AI try-on not connected" where re
 ## 4. Run
 
 ```bash
-pnpm dev          # http://localhost:3000
-pnpm test         # unit tests (services, config)
+pnpm dev          # builds widget.js + the WooCommerce zip, then http://localhost:3000
+pnpm test         # unit tests (detection, integrations, services, config)
 pnpm test:db      # migrations + RLS tests on a throwaway local Postgres (needs postgres binaries)
+pnpm --filter @tryme/widget test:e2e   # widget in real Chrome on a sample product page
 pnpm build        # production build of the web app
 ```
+
+### Try the widget on a local page
+
+1. Sign up and add a website. The dashboard accepts public domains only, so for local testing add
+   `localhost` as a verified domain in the SQL editor: `insert into integration_domains (integration_id, merchant_id, hostname, verified_at, verification_method) values ('<id>', '<merchant>', 'localhost', now(), 'platform_app');`
+2. Serve any HTML product page on `http://localhost:<port>` with
+   `<script src="http://localhost:3000/widget.js" data-site-key="pk_live_…" async></script>`.
+3. Add `?tryon_debug=1` to the page URL to see what was detected in the console.
 
 ## 5. Deploy (web)
 
 Vercel: import the repo, set root directory `apps/web`, framework Next.js, install
-command `pnpm install`, and add the env vars above. Never add the service role key or
-FASHN key as `NEXT_PUBLIC_*`.
+command `pnpm install`, and add the env vars above. Never add the service role key,
+FASHN key or widget secret as `NEXT_PUBLIC_*`.
+
+Add a cron job calling `GET /api/cron/cleanup` hourly with `Authorization: Bearer $CRON_SECRET`
+(Vercel Cron sends this header automatically when `CRON_SECRET` is set).
+
+### Widget CDN (`https://cdn.tryonai.com/widget.js`)
+
+`widget.js` is built into `apps/web/public/widget.js` (and `/v1/widget.js`). Point the CDN host at the
+app origin with a pass-through for `/widget.js` and `/v1/widget.js` (cache 5 minutes / 1 hour), or upload
+the built file to any static CDN. If the CDN host is not the API host, build with
+`TRYON_WIDGET_API_BASE=https://app.tryonai.com` so the widget knows where to call. Merchants can also set
+`data-api-base` on the script tag.
 
 ## External services and what each needs
 
@@ -79,6 +101,7 @@ FASHN key as `NEXT_PUBLIC_*`.
 |---|---|---|---|
 | Supabase | Auth, database, storage | URL, anon key, service role key | Required to sign in |
 | FASHN API | Photo try-on | `FASHN_API_KEY` | Adapter built and tested against the documented API; not called without a key |
-| Redis (Upstash or similar) | Try-on queue, rate limits | `REDIS_URL` | Phase 3 |
-| Payment provider | Subscriptions, credit packs | TBD after checking country availability | Phase 5 |
-| Shopify | Store sync, try-on button | Shopify app credentials | Phase 5 |
+| Redis (Upstash or similar) | Shared rate limits across instances | `REDIS_URL` | In-memory limiter today |
+| Payment provider | Subscriptions, credit packs | TBD after checking country availability | Next phase |
+| Shopify Partner account | Publishing the theme app extension | App client id | Extension built in `integrations/shopify` |
+| CDN | Serving widget.js at cdn.tryonai.com | DNS + CDN config | Any static CDN or a pass-through to the app |

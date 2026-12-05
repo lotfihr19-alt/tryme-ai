@@ -140,3 +140,15 @@ describe("merchant selectors and JS API", () => {
     expect(detectProduct(doc, "https://x.test/t", { selectors: { productName: "!!bad((" } })?.name).toBe("Tee");
   });
 });
+
+describe("plugin defaults", () => {
+  it("keeps the shopper's live selection when a plugin passes product defaults", () => {
+    const doc = page(`<body><select name="attribute_pa_color"><option value="red">Red</option><option value="blue">Blue</option></select></body>`);
+    doc.querySelector<HTMLSelectElement>("select")!.value = "blue";
+    const js = { name: "Summer Blouse", image: "https://wp.test/main.jpg", variants: [{ id: "1", color: "blue", imageUrl: "https://wp.test/blue.jpg" }] };
+    expect(detectProduct(doc, "https://wp.test/p", { jsProduct: js, jsProductIsDefault: true })).toMatchObject({ color: "Blue", imageUrl: "https://wp.test/blue.jpg" });
+    const strict = detectProduct(doc, "https://wp.test/p", { jsProduct: js })!;
+    expect(strict.color).toBeUndefined();
+    expect(strict.imageUrl).toBe("https://wp.test/main.jpg");
+  });
+});

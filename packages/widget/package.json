@@ -12,11 +12,13 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "test:e2e": "node build.mjs && node e2e/widget.e2e.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",
-    "happy-dom": "20.0.10"
+    "happy-dom": "20.0.10",
+    "playwright-core": "1.57.0"
   },
   "dependencies": {
     "@tryme/config": "workspace:*",

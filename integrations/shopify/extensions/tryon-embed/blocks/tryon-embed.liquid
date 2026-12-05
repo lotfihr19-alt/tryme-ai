@@ -1,0 +1,64 @@
+{%- comment -%}
+  TRYON AI app embed. Turn it on in Online Store > Themes > Customize > App embeds.
+  Loads the universal widget on product pages and hands it the Shopify product as JSON,
+  so detection never depends on the theme's markup. Products, variants, prices, cart and
+  checkout stay in Shopify; nothing is copied into TRYON AI.
+{%- endcomment -%}
+{%- assign site_key = block.settings.site_key | strip -%}
+{%- if site_key != blank and template.name == 'product' and product -%}
+  {%- if block.settings.verification_token != blank -%}
+  <meta name="tryon-site-verification" content="{{ block.settings.verification_token | strip | escape }}">
+  {%- endif -%}
+  {%- assign v = product.selected_or_first_available_variant -%}
+  <script>
+    window.TryOnAI = window.TryOnAI || [];
+    (function () {
+      var p = {{ product | json }};
+      var v = {{ v | json }};
+      var colorIdx = -1, sizeIdx = -1;
+      (p.options || []).forEach(function (o, i) {
+        var n = String(o && o.name ? o.name : o).toLowerCase();
+        if (/^(colou?r|couleur|farbe|colore)$/.test(n)) colorIdx = i;
+        if (/^(size|taille|größe|taglia|talla)$/.test(n)) sizeIdx = i;
+      });
+      var opt = function (variant, i) { return i < 0 || !variant ? undefined : variant['option' + (i + 1)]; };
+      var img = (v && v.featured_image && v.featured_image.src) || p.featured_image;
+      var payload = {
+        id: String(p.id), variantId: v ? String(v.id) : undefined, name: p.title,
+        image: img && img.indexOf('//') === 0 ? 'https:' + img : img,
+        price: v ? v.price / 100 : p.price / 100, currency: {{ cart.currency.iso_code | json }},
+        color: opt(v, colorIdx), size: opt(v, sizeIdx), category: p.type || undefined,
+        variants: (p.variants || []).slice(0, 100).map(function (x) {
+          var vi = x.featured_image && x.featured_image.src;
+          return { id: String(x.id), title: x.title, color: opt(x, colorIdx), size: opt(x, sizeIdx), price: x.price / 100, available: x.available,
+                   imageUrl: vi ? (vi.indexOf('//') === 0 ? 'https:' + vi : vi) : undefined };
+        })
+      };
+      window.TryOnAI.push(['setProduct', payload]);
+      // Keep the colour/size in sync when the shopper changes variant (Dawn and most OS 2.0 themes).
+      document.addEventListener('change', function () {
+        var input = document.querySelector('form[action*="/cart/add"] [name="id"]');
+        if (!input || !window.TryOnAI || Array.isArray(window.TryOnAI)) return;
+        var sel = (p.variants || []).filter(function (x) { return String(x.id) === String(input.value); })[0];
+        if (!sel) return;
+        var si = sel.featured_image && sel.featured_image.src;
+        payload.variantId = String(sel.id); payload.color = opt(sel, colorIdx); payload.size = opt(sel, sizeIdx); payload.price = sel.price / 100;
+        if (si) payload.image = si.indexOf('//') === 0 ? 'https:' + si : si;
+        window.TryOnAI.setProduct(payload);
+      }, true);
+    })();
+  </script>
+  <script src="{{ block.settings.widget_url | default: 'https://cdn.tryonai.com/widget.js' }}" data-site-key="{{ site_key | escape }}" async></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "TRYON AI Try-On",
+  "target": "head",
+  "settings": [
+    { "type": "text", "id": "site_key", "label": "Site key", "info": "From your TRYON AI dashboard: Installation. Starts with pk_live_" },
+    { "type": "text", "id": "verification_token", "label": "Domain verification token (optional)", "info": "Only needed if automatic verification fails." },
+    { "type": "text", "id": "widget_url", "label": "Widget URL", "default": "https://cdn.tryonai.com/widget.js" }
+  ]
+}
+{% endschema %}

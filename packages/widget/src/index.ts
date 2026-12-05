@@ -34,6 +34,8 @@ const DEFAULT_ANCHORS = [
 interface TryOnGlobal {
   version: string;
   setProduct(p: Record<string, unknown> | null): void;
+  /** Like setProduct, but the shopper's live colour/size selection on the page still applies. */
+  setProductDefaults(p: Record<string, unknown> | null): void;
   open(): void;
   refresh(): void;
 }
@@ -89,6 +91,7 @@ async function main() {
 
   // Product the merchant passed through the JS API (queued calls before load are supported).
   let jsProduct: Record<string, unknown> | null = null;
+  let jsProductIsDefault = false;
   const queued = Array.isArray(w.TryOnAI) ? (w.TryOnAI as unknown[]) : [];
 
   let buttonHost: HTMLElement | null = null;
@@ -96,7 +99,7 @@ async function main() {
   let shownFor = "";
   let tracked = false;
 
-  const detect = () => detectProduct(document, location.href, { selectors: config.selectors, jsProduct, globals: w as unknown as Record<string, unknown> });
+  const detect = () => detectProduct(document, location.href, { selectors: config.selectors, jsProduct, jsProductIsDefault, globals: w as unknown as Record<string, unknown> });
 
   const open = () => {
     if (modalOpen) return;
@@ -172,15 +175,25 @@ async function main() {
 
   const g: TryOnGlobal = {
     version: __TRYON_VERSION__,
-    setProduct(p) { jsProduct = p && typeof p === "object" ? p : null; shownFor = ""; schedule(); },
+    setProduct(p) { jsProduct = p && typeof p === "object" ? p : null; jsProductIsDefault = false; shownFor = ""; schedule(); },
+    setProductDefaults(p) { jsProduct = p && typeof p === "object" ? p : null; jsProductIsDefault = true; shownFor = ""; schedule(); },
     open,
     refresh() { shownFor = ""; placeButton(); },
   };
   w.TryOnAI = g;
   for (const call of queued) {
-    if (Array.isArray(call) && typeof call[0] === "string" && call[0] in g) (g[call[0] as "setProduct"] as (a: unknown) => void)(call[1] as Record<string, unknown>);
+    const [name, arg] = Array.isArray(call) ? (call as [unknown, unknown]) : [];
+    if (name === "setProduct" || name === "setProductDefaults") g[name](arg as Record<string, unknown>);
   }
   placeButton();
+
+  // ?tryon_debug=1 prints what was detected, to check an installation on any product page.
+  if (new URLSearchParams(location.search).get("tryon_debug") === "1") {
+    const p = detect();
+    console.info("[TRYON AI] widget", __TRYON_VERSION__, "site key", siteKey, "API", apiBase);
+    console.info("[TRYON AI] product page:", matchesProductUrl(location.pathname, config.productUrlPatterns), "detected:", p);
+    if (p) console.info("[TRYON AI] category:", resolveCategory(p, config), "eligible:", isEligible(p, config));
+  }
 }
 
 if (typeof window !== "undefined" && typeof document !== "undefined") {

@@ -29,7 +29,7 @@ header h2{margin:0;font-size:16px;font-weight:650}
 .card:hover{border-color:var(--fg)}
 .card .ic{flex:none;width:40px;height:40px;border-radius:10px;background:${accent}1a;color:${accent};display:grid;place-items:center}
 .card .ic svg{width:20px;height:20px}
-.card b{display:block;font-size:15px}
+.card b{display:block;font-size:15px;color:var(--fg)}
 .card span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .consent{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:12.5px;color:var(--muted)}
 .consent input{margin-top:2px;accent-color:${accent};width:16px;height:16px;flex:none}

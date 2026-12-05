@@ -17,6 +17,13 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, 
   return el;
 }
 
+/** The focused element, looking inside open shadow roots (our button lives in one). */
+function deepActiveElement(): HTMLElement | null {
+  let a = document.activeElement as HTMLElement | null;
+  while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement as HTMLElement;
+  return a;
+}
+
 export interface ModalOptions {
   api: WidgetApi;
   config: WidgetConfig;
@@ -34,7 +41,7 @@ export class TryOnModal {
   private session: Session | null = null;
   private stream: MediaStream | null = null;
   private lastPhotoUrl: string | null = null;
-  private previouslyFocused = document.activeElement as HTMLElement | null;
+  private previouslyFocused = deepActiveElement();
   private consent = false;
   private aborted = false;
   private readonly onKey = (e: KeyboardEvent) => {
