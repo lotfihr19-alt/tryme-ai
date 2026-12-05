@@ -1,0 +1,15 @@
+node_modules
+.next
+dist
+coverage
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo
+.turbo
+.vercel
+.expo
+supabase/.temp
+apps/web/public/widget.js
+apps/web/public/v1/
+apps/web/public/downloads/
