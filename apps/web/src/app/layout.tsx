@@ -1,9 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Bodoni_Moda, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const bodoni = Bodoni_Moda({ subsets: ["latin"], variable: "--font-bodoni", weight: ["600", "700"], display: "swap" });
+// Self-hosted (from @fontsource) so builds never depend on fetching Google Fonts.
+const inter = localFont({
+  src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  variable: "--font-inter", weight: "100 900", display: "swap",
+});
+const bodoni = localFont({
+  src: [
+    { path: "../../node_modules/@fontsource/bodoni-moda/files/bodoni-moda-latin-600-normal.woff2", weight: "600" },
+    { path: "../../node_modules/@fontsource/bodoni-moda/files/bodoni-moda-latin-700-normal.woff2", weight: "700" },
+  ],
+  variable: "--font-bodoni", display: "swap",
+});
 
 export const metadata: Metadata = {
   title: { default: "TRYON AI | Virtual try-on for your existing online store", template: "%s | TRYON AI" },
